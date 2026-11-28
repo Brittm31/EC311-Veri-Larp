@@ -101,14 +101,32 @@ parameter TEAM_N = 3;
         e_move = 2'd0;  
         result = R_HIT;
     end
-    
-    //which creature is out: the faint count is also the team index, since
-    //creatures go in order and never come back
-    wire [2:0] p_idx = (p_faint_count >= TEAM_N) ? (TEAM_N - 1) : p_faint_count;
-    wire [2:0] e_idx = (e_faint_count >= TEAM_N) ? (TEAM_N - 1) : e_faint_count;
-    assign p_id = P_TEAM[p_idx*3 +: 3];
-    assign e_id = E_TEAM[e_idx*3 +: 3];
-    
+
+    //what pokemon each side uses is predetermined
+    //should be easily changed to allow player decision
+    //player side pokemon
+    reg [2:0] p_id_r;
+    always @(*) begin
+        case (p_faint_count)
+            3'd0: p_id_r = 3'd0;        //Gengar
+            3'd1: p_id_r = 3'd3;        //Pikachu
+            3'd2: p_id_r = 3'd5;        //Caterpie
+            default: p_id_r = 3'd0;     //after the last faint, so the lookup stays valid
+        endcase
+    end
+    assign p_id = p_id_r;
+    //enemy side pokemon
+    reg [2:0] e_id_r;
+    always @(*) begin
+        case (e_faint_count)
+            3'd0: e_id_r = 3'd2;        //Snorlax
+            3'd1: e_id_r = 3'd1;        //Lickitung
+            3'd2: e_id_r = 3'd4;        //Wabbufet
+            default: p_id_r = 3'd0;     //after the last faint, so the lookup stays valid
+        endcase
+    end
+
+        
     //stats of the creatures out (max hp for the bars, speed for the order)
     wire [7:0] p_spd, e_spd;
     stats_rom p_stats(.id(p_id), .hp(p_hp_max), .atk(), .def(), .spd(p_spd));
