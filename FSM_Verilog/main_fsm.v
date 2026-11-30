@@ -28,6 +28,7 @@ module main_fsm(
     output reg [3:0] state,
     output reg [1:0] moves_done,
     output reg player_move,      
+    output reg [1:0] result,                   //outcome of the last move
     
                         //message stuff 
                         //values for the display
@@ -84,7 +85,7 @@ parameter TEAM_N = 3;
     //registers that hold the battle
     reg [1:0] p_boost, e_boost;         //attack stages
     reg [1:0] p_move, e_move;           //move chosen this round
-    reg [1:0] result;                   //outcome of the last move
+    
     reg [3:0] next_state;
     //starting arrow
     initial begin
