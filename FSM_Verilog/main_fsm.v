@@ -224,11 +224,11 @@ parameter TEAM_N = 3;
     end
     
     //states that move on by themselves; all others wait for confirm
-    wire auto_state = (state == DETERMINE_ORDER) || (state == EXECUTE_MOVE) ||
-                      (state == FAINT_CHECK)     || (state == SEND_NEXT)    ||
-                      (state == MOVE_RESULT && result == R_HIT);
-    wire advance = confirm || auto_state;
-
+    //wire auto_state = (state == DETERMINE_ORDER) || (state == EXECUTE_MOVE) ||
+    //                  (state == FAINT_CHECK)     || (state == SEND_NEXT)    ||
+    //                  (state == MOVE_RESULT && result == R_HIT);
+    wire advance = confirm ;
+                    //|| auto_state
     //only change on push confirm
     always @(posedge clk, posedge reset) 
         begin
@@ -245,7 +245,7 @@ parameter TEAM_N = 3;
                 end
                 MOVE_SELECTION: begin                 //latch both moves, start the round
                     p_move <= sel_move;
-                    e_move <= rnd_full[9:8];
+                    e_move <= rnd_full[5:4];
                     moves_done <= 2'd0;
                 end
                 DETERMINE_ORDER:                      //faster goes first, tie goes to the player
