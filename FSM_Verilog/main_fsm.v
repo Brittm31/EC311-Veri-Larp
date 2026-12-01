@@ -159,36 +159,36 @@ parameter TEAM_N = 3;
         begin
             next_state = state;
             case(state)
-                TITLE: next_state<=SEND_ENEMY;
+                TITLE: next_state=SEND_ENEMY;
                 SEND_ENEMY: begin
-                    if (moves_done == 2'd0) next_state<=SEND_PLAYER;
-                    else next_state<=MOVE_SELECTION; 
+                    if (moves_done == 2'd0) next_state=SEND_PLAYER;
+                    else next_state=MOVE_SELECTION; 
                 end
-                SEND_PLAYER: next_state<=MOVE_SELECTION;
+                SEND_PLAYER: next_state=MOVE_SELECTION;
                 MOVE_SELECTION: begin 
-                    if (selection != 4'd0) next_state<=DETERMINE_ORDER; //reset moves_done and player
-                    else next_state<=MOVE_SELECTION;
+                    if (selection != 4'd0) next_state=DETERMINE_ORDER; //reset moves_done and player
+                    else next_state=MOVE_SELECTION;
                 end
-                DETERMINE_ORDER: next_state<=MOVE_USED; //compare speed and set player flag
-                MOVE_USED: next_state<=EXECUTE_MOVE; //based on player flag, send message
-                EXECUTE_MOVE: next_state<=MOVE_RESULT; //based on player flag do move (already done), also increase moves_done
+                DETERMINE_ORDER: next_state=MOVE_USED; //compare speed and set player flag
+                MOVE_USED: next_state=EXECUTE_MOVE; //based on player flag, send message
+                EXECUTE_MOVE: next_state=MOVE_RESULT; //based on player flag do move (already done), also increase moves_done
                 FAINT_CHECK: begin
-                    if (!fainted_flag && moves_done < 2) next_state<=MOVE_USED;
-                    else if (!fainted_flag && moves_done == 2) next_state<=MOVE_SELECTION;
-                    else next_state<=FAINTED;
+                    if (!fainted_flag && moves_done < 2) next_state=MOVE_USED;
+                    else if (!fainted_flag && moves_done == 2) next_state=MOVE_SELECTION;
+                    else next_state=FAINTED;
                     //based on player flag check if the pokemon hp = 0 and raise flag
                 end
-                FAINTED: next_state<=SEND_NEXT; //increase corresponding faint count based on player flag
+                FAINTED: next_state=SEND_NEXT; //increase corresponding faint count based on player flag
                 SEND_NEXT: begin
-                    if (p_faint_count == TEAM_N) next_state<=LOSE;
-                    else if (e_faint_count == TEAM_N) next_state<=WIN;
-                    else if (player_move) next_state<=SEND_ENEMY;
-                    else next_state<=SEND_PLAYER;
+                    if (p_faint_count == TEAM_N) next_state=LOSE;
+                    else if (e_faint_count == TEAM_N) next_state=WIN;
+                    else if (player_move) next_state=SEND_ENEMY;
+                    else next_state=SEND_PLAYER;
                 end
-                WIN: next_state<=TITLE;   
-                LOSE: next_state<=TITLE;  
-                MOVE_RESULT: next_state<=FAINT_CHECK;
-                default: next_state<=TITLE;
+                WIN: next_state=TITLE;   
+                LOSE: next_state=TITLE;  
+                MOVE_RESULT: next_state=FAINT_CHECK;
+                default: next_state=TITLE;
             endcase
         end
     //output control
@@ -228,52 +228,67 @@ parameter TEAM_N = 3;
     //wire auto_state = (state == DETERMINE_ORDER) || (state == EXECUTE_MOVE) ||
     //                  (state == FAINT_CHECK)     || (state == SEND_NEXT)    ||
     //                  (state == MOVE_RESULT && result == R_HIT);
-    wire advance = confirm ;
+    wire advance = confirm;
                     //|| auto_state
     //only change on push confirm
     always @(posedge clk, posedge reset) 
-        begin
-            state <= next_state;
-
-            //what happens when this state is LEFT
-            case (state)
-                TITLE: begin                          //start a new game
-                    moves_done <= 2'd0;
-                    p_boost <= 2'd0;  
-                    e_boost <= 2'd0;
-                    p_hp <= p_hp_max;  
-                    e_hp <= e_hp_max;
+        begin 
+            if (reset) begin 
+                    state = TITLE;  
+                    moves_done = 2'd0;  
+                    player_move = 1'b0;
+                    p_hp = 8'd0;  
+                    e_hp = 8'd0;  
+                    p_faint_count = 3'd0; 
+                    e_faint_count = 3'd0;
+                    p_boost = 2'd0;  
+                    e_boost = 2'd0;  
+                    p_move = 2'd0;  
+                    e_move = 2'd0;  
+                    result = R_HIT;
                 end
-                MOVE_SELECTION: begin                 //latch both moves, start the round
-                    p_move <= sel_move;
-                    e_move <= rnd_full[5:4];
-                    moves_done <= 2'd0;
-                end
-                DETERMINE_ORDER:                      //faster goes first, tie goes to the player
-                    player_move <= (p_spd >= e_spd);
-                EXECUTE_MOVE: begin                   //save the outcome of this move
-                    p_hp <= p_hp_next;  
-                    e_hp <= e_hp_next;
-                    p_boost <= p_boost_next;  
-                    e_boost <= e_boost_next;
-                    result <= res;
-                    moves_done <= moves_done + 2'd1;
-                end
-                FAINT_CHECK:                          //nobody fainted and one move left: other side acts
-                    if (!fainted_flag && moves_done < 2'd2)
-                        player_move <= ~player_move;
-                FAINTED:                              //count the creature that went down
-                    if (player_move) e_faint_count <= e_faint_count + 3'd1;
-                    else             p_faint_count <= p_faint_count + 3'd1;
-                SEND_NEXT:                            //load the next creature at full hp
-                    if (p_faint_count != TEAM_N && e_faint_count != TEAM_N) begin
-                        if (player_move) begin e_hp <= e_hp_max; e_boost <= 2'd0; end
-                        else             begin p_hp <= p_hp_max; p_boost <= 2'd0; end
+            else if(confirm) begin 
+                state <= next_state;
+                //what happens when this state is LEFT
+                case (state)
+                    TITLE: begin                          //start a new game
+                        moves_done <= 2'd0;
+                        p_boost <= 2'd0;  
+                        e_boost <= 2'd0;
+                        p_hp <= p_hp_max;  
+                        e_hp <= e_hp_max;
                     end
-                WIN, LOSE: begin                      //get ready for a new game
-                    p_faint_count <= 3'd0;  e_faint_count <= 3'd0;
-                end
+                    MOVE_SELECTION: begin                 //latch both moves, start the round
+                        p_move <= sel_move;
+                        e_move <= rnd_full[5:4];
+                        moves_done <= 2'd0;
+                    end
+                    DETERMINE_ORDER:                      //faster goes first, tie goes to the player
+                        player_move <= (p_spd >= e_spd);
+                    EXECUTE_MOVE: begin                   //save the outcome of this move
+                        p_hp <= p_hp_next;  
+                        e_hp <= e_hp_next;
+                        p_boost <= p_boost_next;  
+                        e_boost <= e_boost_next;
+                        result <= res;
+                        moves_done <= moves_done + 2'd1;
+                    end
+                    FAINT_CHECK:                          //nobody fainted and one move left: other side acts
+                        if (!fainted_flag && moves_done < 2'd2)
+                            player_move <= ~player_move;
+                    FAINTED:                              //count the creature that went down
+                        if (player_move) e_faint_count <= e_faint_count + 3'd1;
+                        else             p_faint_count <= p_faint_count + 3'd1;
+                    SEND_NEXT:                            //load the next creature at full hp
+                        if (p_faint_count != TEAM_N && e_faint_count != TEAM_N) begin
+                            if (player_move) begin e_hp <= e_hp_max; e_boost <= 2'd0; end
+                            else             begin p_hp <= p_hp_max; p_boost <= 2'd0; end
+                        end
+                    WIN, LOSE: begin                      //get ready for a new game
+                        p_faint_count <= 3'd0;  e_faint_count <= 3'd0;
+                    end
             endcase
+            end 
         end 
     
 endmodule
