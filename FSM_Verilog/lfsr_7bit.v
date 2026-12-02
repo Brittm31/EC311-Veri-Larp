@@ -20,19 +20,20 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module lfsr_8bit(
+module lfsr_7bit(
     input clk,
     output [6:0] rand_0_127,
-    output reg [7:0] lfsr
+    output reg [6:0] lfsr
     );
     
-    // Feedback = XOR of taps 8, 6, 5, 4 (bit indices 7, 5, 4, 3)
-    wire feedback = lfsr[7] ^ lfsr[5] ^ lfsr[4] ^ lfsr[3];
+    // feedback = XOR of taps 7 and 4 
+    wire feedback = lfsr[6] ^ fsr[3];
 
-    initial lfsr = 8'hFF;
+    initial lfsr = 8'h7F;
     always @(posedge clk) 
-        lfsr <= {lfsr[6:0], feedback}; // shift left, insert feedback
+        lfsr <= {lfsr[5:0], feedback}; // shift left, insert feedback
     
+    //used in other modules
     assign rand_0_127 = lfsr[6:0];
 
 endmodule
