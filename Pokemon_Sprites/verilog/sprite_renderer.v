@@ -38,15 +38,15 @@ module sprite_renderer(
         (y >= sprite_y) &&
         ({1'b0, y} < {1'b0, sprite_y} + 9'd64);
 
-    // Convert screen coordinates to sprite coordinates
+    // screen coords to sprite coords
     assign local_x = x - sprite_x;
     assign local_y = y - sprite_y;
 
-    // Mirror horizontally when needed
-    assign read_x = mirror ? (6'd63 - local_x) : local_x;
+    // mirror image
+    assign read_x = mirror ? (63 - local_x) : local_x;
 
-    // Equivalent to local_y * 64 + read_x
-    assign address = {local_y, read_x};
+    // pixle memory address
+    assign address = local_y * 64 + read_x;
 
     // Read sprite memory
     sprite_rom rom(
@@ -64,7 +64,7 @@ module sprite_renderer(
 
     end
 
-    // Convert palette index to RGB color
+    // palette index to RGB color
     palette_rom palette(
         .sprite_id(id_delayed),
         .pixel(pixel),
