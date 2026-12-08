@@ -123,10 +123,10 @@ parameter TEAM_N = 3;
             3'd0: e_id_r = 3'd2;        //Snorlax
             3'd1: e_id_r = 3'd1;        //Lickitung
             3'd2: e_id_r = 3'd4;        //Wabbufet
-            default: p_id_r = 3'd0;     //after the last faint, so the lookup stays valid
+            default: e_id_r = 3'd2;     //after the last faint, so the lookup stays valid
         endcase
     end
-
+    assign e_id = e_id_r;
         
     //stats of the creatures out (max hp for the bars, speed for the order)
     wire [7:0] p_spd, e_spd;
@@ -234,18 +234,18 @@ parameter TEAM_N = 3;
     always @(posedge clk, posedge reset) 
         begin 
             if (reset) begin 
-                    state = TITLE;  
-                    moves_done = 2'd0;  
-                    player_move = 1'b0;
-                    p_hp = 8'd0;  
-                    e_hp = 8'd0;  
-                    p_faint_count = 3'd0; 
-                    e_faint_count = 3'd0;
-                    p_boost = 2'd0;  
-                    e_boost = 2'd0;  
-                    p_move = 2'd0;  
-                    e_move = 2'd0;  
-                    result = R_HIT;
+                    state <= TITLE;  
+                    moves_done <= 2'd0;  
+                    player_move <= 1'b0;
+                    p_hp <= 8'd0;  
+                    e_hp <= 8'd0;  
+                    p_faint_count <= 3'd0; 
+                    e_faint_count <= 3'd0;
+                    p_boost <= 2'd0;  
+                    e_boost <= 2'd0;  
+                    p_move <= 2'd0;  
+                    e_move <= 2'd0;  
+                    result <= R_HIT;
                 end
             else if(confirm) begin 
                 state <= next_state;
