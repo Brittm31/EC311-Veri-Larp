@@ -1,21 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_text_renderer
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// Checks the font ROM, the text buffer and the two-stage pixel pipeline.
 //
-// What it proves:
-//   1. font_rom returns the expected bitmap rows for a few known glyphs
-//      (this is the orientation / row-order / bit-order check).
-//   2. text_renderer's x_dly / y_dly really are the coordinates that the
-//      pixel on its output belongs to, i.e. the pipeline is aligned.
-//   3. A string written into text_buffer comes back out of the pixel path as
-//      the right picture -- the testbench rasterises it and compares against
-//      the font ROM, then also prints it as ASCII art so a human can look.
-//   4. Pixels outside the 320x240 grid are blanked.
-//////////////////////////////////////////////////////////////////////////////////
-
 module tb_text_renderer;
 
     localparam COLS = 40, ROWS = 30, AW = 11;
