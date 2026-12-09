@@ -3,7 +3,7 @@
 //
 module message_rom(
     input      [5:0] msg_id,
-    input      [2:0] tok_idx,         // which token, 0 first
+    input      [2:0] tok_idx,       
     output reg [1:0] kind,
     output reg       space_before,
     output reg [4:0] str_id
