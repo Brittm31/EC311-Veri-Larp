@@ -1,82 +1,20 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: hud_composer
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
+// 
 //
-// The "screen painter".  This is the heart of the HUD, and the thing worth
-// explaining first in the presentation.
 //
-// THE IDEA
-// --------
-// Composing a sentence like "Gengar used Shadow Ball!" means working out where
-// one word ends and the next begins.  That is easy in software and awkward in
-// hardware, and it is impossible to do once per pixel at 25 MHz.
+// 
 //
-// So we do it the way a text-mode video card does it: there is a 40 x 30
-// character RAM (text_buffer), and this block walks through the whole screen
-// ONCE, writing one character per clock, resolving all the variable-length
-// name and number lookups as it goes.  The VGA pixel path then never does
-// anything harder than "read one byte, look up one font row".
-//
-// WHEN IT PAINTS -- and why that matters
-// --------------------------------------
-// A full repaint is about 1350 clocks, which is 13.5 us at 100 MHz.  It is
-// tempting to just loop forever, but that would be WRONG: the first pass of a
-// repaint blanks every cell, and the VGA scan would keep catching cells that
-// have been erased and not yet rewritten, so the HUD would flicker badly.
-//
-// Instead the painter does exactly one pass per frame, started by the
-// frame_start pulse that Person 2's VGA timing generator raises at the
-// beginning of VERTICAL BLANKING.  Vertical blanking on 640x480 @ 60 Hz lasts
-// 45 scan lines, about 1.4 ms, so a 13.5 us repaint finishes roughly a hundred
-// times over before the monitor starts drawing again.  The character screen is
-// therefore never read while it is half-written, and the display is perfectly
-// stable.
-//
-// The inputs are SNAPSHOTTED into registers when the pass starts, and the pass
-// paints from the snapshot.  So even if main_fsm changes something in the
-// middle of a repaint, the frame on screen is always one single consistent
-// view of the battle, never a mixture of two.  The snapshot is also published
-// on the snap_* outputs, so that hud_top can draw the HP bars and the panel
-// plates from exactly the same view as the text.
-//
-// IMPORTANT FOR INTEGRATION: frame_start must actually be driven.  If it is
-// tied low the painter never runs and the screen stays blank.
-//
-// THE PASSES
-// ----------
-//   P_BG      every one of the 1200 cells: panel frames, the "HP" labels and
-//             blanks everywhere else.  This also erases the previous message,
-//             so no stale text can survive.
-//   (the P_ENAME .. P_PPARTY passes are skipped on the TITLE screen, which
-//    the spec says shows only the background and the title text)
-//   P_ENAME   enemy creature name          P_PNAME   player creature name
-//   P_EHPN    enemy "cur/max" HP numbers   P_PHPN    player HP numbers
-//   P_EPARTY  enemy party dots             P_PPARTY  player party dots
-//   P_MENU    the four move names in a 2 x 2 grid, plus the cursor arrow
-//             (MENU state only)
-//   P_MSG     the battle message, assembled from message_rom tokens.  The
-//             rules spec fixes a message at one line of at most 36 characters
-//             and the text column is 38, so the token-boundary wrap below is
-//             only ever a safety net.
-//
-// Clock: system clock.  Reset: synchronous, active high.
-//////////////////////////////////////////////////////////////////////////////////
-
 module hud_composer #(
     // ---- character grid --------------------------------------------------
     parameter COLS        = 40,
     parameter ROWS        = 30,
     parameter AW          = 11,
 
-    // ---- layout, in character cells (see the README for the picture) -----
     // Screen layout, from the rules spec section 7 ("Positions in 320 x 240
     // pixels"), converted from pixels at 8 pixels per character cell:
     //     enemy box  x 16,  y 16   -> col 2,  row 2
     //     player box x 168, y 112  -> col 21, row 14
     //     text box   x 8,   y 168, 304 wide, 64 tall -> col 1, row 21, 38 x 8
-    // These are parameters, so if Person 2 or Person 3 moves something, the
-    // HUD follows without an edit in here.
     parameter EP_C        = 2,    // enemy  info panel, top-left cell
     parameter EP_R        = 2,
     parameter PP_C        = 21,   // player info panel, top-left cell
@@ -91,35 +29,19 @@ module hud_composer #(
     parameter NAME_DC     = 1,    // name   offset inside a panel
     parameter PARTY_DC    = 11,   // party dots offset inside a panel
     parameter HPN_DC      = 1,    // HP numbers offset inside a panel
-
-    // The spec's text box: x 8, y 168, 304 wide, 64 tall -- one box that holds
-    // BOTH the message line and the 2 x 2 move menu.  The message is one line
-    // of at most 36 characters, and the text column here is exactly 36.
     parameter MSG_C       = 1,
     parameter MSG_R       = 21,
     parameter MSG_H       = 8,
     parameter MSG_W       = 38,
     parameter MSG_TEXT_DC = 1,
     parameter MSG_TEXT_DR = 2,    // message sits on row 23
+    
     parameter MSG_LINES   = 1,
-
-    // The 2 x 2 move grid lives INSIDE the text box, below the message line,
-    // so there is one bordered box along the bottom exactly as the spec's
-    // layout describes.  Slot k sits at grid row k[1], grid column k[0]:
-    //        +------------------------------------+
-    //        |                                    |
-    //        | Gengar used Shadow Ball!           |   message, row 23
-    //        |                                    |
-    //        |  > Lick            Shadow Ball     |   slots 0 and 1, row 25
-    //        |    Dream Eater     Nasty Plot      |   slots 2 and 3, row 26
-    //        |                                    |
-    //        +------------------------------------+
     parameter MENU_R      = 25,   // first grid row (absolute, inside the box)
     parameter MENU_CUR_DC = 2,    // cursor arrow column, relative to MSG_C
     parameter MENU_NAME_DC= 4,    // move name column, relative to MSG_C
     parameter MENU_PITCH  = 18,   // cells from the left cell to the right
-
-    // ---- field widths ----------------------------------------------------
+    
     parameter NAME_W      = 9,    // longest creature name ("Lickitung")
     parameter MOVE_W      = 12,   // longest move name ("Destiny Bond")
     parameter HPN_W       = 7,    // longest HP string ("255/255")
@@ -129,11 +51,11 @@ module hud_composer #(
     input                  clk,
     input                  rst,
 
-    // ---- repaint trigger -------------------------------------------------
-    input                  frame_start,  // one clock, at the start of vblank
+   
+    input                  frame_start,  // one clock at the start of vblank
     output                 busy,         // high while a repaint is in flight
 
-    // ---- game state in (all from main_fsm unless noted) ------------------
+    
     input  [2:0]           p_id,         // player creature id
     input  [2:0]           e_id,         // enemy  creature id
     input  [HP_W-1:0]      p_hp,
@@ -155,14 +77,12 @@ module hud_composer #(
     input  [2:0]           active_enemy,
     input  [2:0]           team_size,
 
-    // ---- text_buffer write port ------------------------------------------
+   
     output reg             we,
     output reg [AW-1:0]    waddr,
     output reg [7:0]       wdata,
 
-    // ---- the snapshot this frame is being painted from -------------------
-    // hud_top draws the HP bars and panel plates from these, so that every
-    // layer of one frame shows the same instant of the battle.
+    .
     output reg [HP_W-1:0]  snap_p_hp,
     output reg [HP_W-1:0]  snap_p_hp_max,
     output reg [HP_W-1:0]  snap_e_hp,
@@ -171,7 +91,6 @@ module hud_composer #(
     output reg             snap_show_panels
     );
 
-    // ------------------------------------------------------------ glyphs --
     localparam [7:0] G_BLANK = 8'h20,
                      G_HLINE = 8'h18, G_VLINE = 8'h19,
                      G_TL    = 8'h1A, G_TR    = 8'h1B,
@@ -181,7 +100,7 @@ module hud_composer #(
     localparam [1:0] KIND_END  = 2'd0, KIND_LIT  = 2'd1,
                      KIND_MON  = 2'd2, KIND_MOVE = 2'd3;
 
-    // ------------------------------------------------------------ phases --
+    
     localparam [3:0] P_IDLE   = 4'd15,
                      P_BG     = 4'd0, P_ENAME  = 4'd1, P_PNAME  = 4'd2,
                      P_EHPN   = 4'd3, P_PHPN   = 4'd4, P_EPARTY = 4'd5,
@@ -192,7 +111,6 @@ module hud_composer #(
     reg [3:0] phase;
     assign busy = (phase != P_IDLE);
 
-    // ---- the snapshot of the battle state this pass is painting ----------
     reg [2:0]       s_p_id, s_e_id;
     reg [5:0]       s_msg_id;
     reg [2:0]       s_arg_a;
@@ -213,16 +131,13 @@ module hud_composer #(
     reg [2:0] mline;
     reg [5:0] mcol;
 
-    // ------------------------------------------------- data source ROMs ---
     wire [7:0] e_name_ch, p_name_ch, mon_ch;
     wire [3:0] e_name_len, p_name_len, mon_len;
     creature_name_rom u_ename (.id(s_e_id),  .idx(si),  .ch(e_name_ch), .len(e_name_len));
     creature_name_rom u_pname (.id(s_p_id),  .idx(si),  .ch(p_name_ch), .len(p_name_len));
     creature_name_rom u_mon   (.id(s_arg_a), .idx(ci),  .ch(mon_ch),    .len(mon_len));
 
-    // menu move names: the four moves of the player's active creature.
-    // main_fsm's global move id is {creature_id, move_slot} -- see move_rom.v
-    // and csv_stuff/moves.csv.
+    // main_fsm's global move id is {creature_id, move_slot} 
     wire [4:0] menu_move_id = {s_p_id, mrow};
     // horizontal offset of this slot's grid cell: left column or right column
     wire [5:0] grid_dc = mrow[0] ? MENU_PITCH[5:0] : 6'd0;
@@ -279,9 +194,7 @@ module hud_composer #(
                         ((tspace && (mcol != 6'd0)) ? 7'd1 : 7'd0);
     wire       wrap   = (mcol != 6'd0) && (({1'b0, mcol} + need) > msg_tw);
 
-    // ------------------------------------------- static background cells --
-    // One box edge/corner lookup, reused for all four boxes.  Returns 8'h00
-    // for "this cell is not part of that box" so the callers can chain.
+    
     function [7:0] box_glyph;
         input [4:0] r;
         input [5:0] c;
@@ -324,7 +237,6 @@ module hud_composer #(
             if (g == 8'h00)
                 g = G_BLANK;
 
-            // the two fixed "HP" labels sit inside the panels
             if (panels) begin
                 if (r == EP_R + 2 && c == EP_C + 1) g = "H";
                 if (r == EP_R + 2 && c == EP_C + 2) g = "P";
@@ -336,7 +248,6 @@ module hud_composer #(
         end
     endfunction
 
-    // addr = row * COLS + col.  COLS is 40 = 32 + 8, so two shifts and an add.
     function [AW-1:0] cell_addr;
         input [4:0] r;
         input [5:0] c;
@@ -347,7 +258,6 @@ module hud_composer #(
         end
     endfunction
 
-    // ------------------------------------------------------ the painter ---
     always @(posedge clk) begin
         if (rst) begin
             phase  <= P_IDLE;
@@ -385,9 +295,6 @@ module hud_composer #(
 
             case (phase)
 
-            // ---- wait for the start of vertical blanking -----------------
-            // Taking the snapshot here is what makes each frame internally
-            // consistent: the whole pass paints this one view of the battle.
             P_IDLE: if (frame_start) begin
                 snap_p_hp        <= p_hp;
                 snap_p_hp_max    <= p_hp_max;
@@ -411,7 +318,6 @@ module hud_composer #(
                 bg_r             <= 5'd0;
             end
 
-            // ---- erase and redraw every static cell ----------------------
             P_BG: begin
                 we    <= 1'b1;
                 waddr <= cell_addr(bg_r, bg_c);
@@ -422,7 +328,7 @@ module hud_composer #(
                         bg_r  <= 5'd0;
                         si    <= 4'd0;
                         mrow  <= 2'd0;
-                        // the title screen has no HP panels to fill in
+                        
                         if (snap_show_panels) begin
                             phase <= P_ENAME;
                         end else begin
@@ -441,7 +347,6 @@ module hud_composer #(
                 end
             end
 
-            // ---- creature names ------------------------------------------
             P_ENAME: begin
                 we    <= 1'b1;
                 waddr <= cell_addr(EP_R + 1, EP_C + NAME_DC + si);
@@ -458,7 +363,6 @@ module hud_composer #(
                 else                        si <= si + 4'd1;
             end
 
-            // ---- numeric HP ----------------------------------------------
             P_EHPN: begin
                 we    <= 1'b1;
                 waddr <= cell_addr(EP_R + 3, EP_C + HPN_DC + si);
@@ -475,7 +379,6 @@ module hud_composer #(
                 else                       si <= si + 4'd1;
             end
 
-            // ---- party dots ----------------------------------------------
             P_EPARTY: begin
                 we    <= 1'b1;
                 waddr <= cell_addr(EP_R + 1, EP_C + PARTY_DC + si);
@@ -492,7 +395,7 @@ module hud_composer #(
                     si    <= 4'd0;
                     mrow  <= 2'd0;
                     phase <= snap_menu_active ? P_MENU : P_MSG;
-                    // entering the message pass: restart the token walk
+                
                     mstate <= M_EVAL;
                     tok    <= 3'd0;
                     ci     <= 4'd0;
@@ -503,14 +406,7 @@ module hud_composer #(
                 end
             end
 
-            // ---- the four move names in a 2 x 2 grid, plus the cursor ----
-            // mrow is the move slot 0..3.  The rules spec asks for a 2 x 2
-            // grid, so mrow[1] picks the grid ROW and mrow[0] picks the grid
-            // COLUMN:
-            //        > Lick             Shadow Ball        slots 0 and 1
-            //          Dream Eater      Nasty Plot         slots 2 and 3
-            //   si == 0         -> the cursor cell of that grid position
-            //   si == 1..MOVE_W -> character si-1 of the move name
+           
             P_MENU: begin
                 we <= 1'b1;
                 if (si == 4'd0) begin
@@ -541,11 +437,9 @@ module hud_composer #(
                 end
             end
 
-            // ---- the battle message --------------------------------------
             P_MSG: begin
                 case (mstate)
 
-                // decide where this token goes (no write this clock)
                 M_EVAL: begin
                     if (tkind == KIND_END || mline >= MSG_LINES) begin
                         phase <= P_IDLE;            // pass complete
@@ -562,7 +456,6 @@ module hud_composer #(
                     end
                 end
 
-                // the single space that separates two tokens
                 M_SPACE: begin
                     we     <= 1'b1;
                     waddr  <= cell_addr(MSG_R + MSG_TEXT_DR + mline,
@@ -573,7 +466,6 @@ module hud_composer #(
                     mstate <= M_CHAR;
                 end
 
-                // one character of the token
                 M_CHAR: begin
                     we    <= 1'b1;
                     waddr <= cell_addr(MSG_R + MSG_TEXT_DR + mline,
@@ -581,12 +473,12 @@ module hud_composer #(
                     wdata <= tok_ch;
 
                     if (({1'b0, ci} + 5'd1) == tok_len) begin
-                        tok    <= tok + 3'd1;       // token done
+                        tok    <= tok + 3'd1;       
                         ci     <= 4'd0;
                         mcol   <= mcol + 6'd1;
                         mstate <= M_EVAL;
                     end else if (({1'b0, mcol} + 7'd1) >= msg_tw) begin
-                        mline <= mline + 3'd1;      // safety hard break
+                        mline <= mline + 3'd1;      
                         mcol  <= 6'd0;
                         ci    <= ci + 4'd1;
                     end else begin
