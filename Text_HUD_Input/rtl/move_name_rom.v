@@ -1,29 +1,17 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: move_name_rom
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// GENERATED FILE -- produced by Text_HUD_Input/scripts/gen_name_roms.py from
-// csv_stuff/.  Re-run the script after editing the CSVs; do not hand-edit.
 //
-// Returns one ASCII character of a global move id 0..23 = creature*4 + slot at a time, plus the length of
-// that name so the HUD text composer knows where the word ends.
-//
-// Purely combinational: it is a small LUT, read once per character by the
-// composer FSM (never in the per-pixel path).
-//////////////////////////////////////////////////////////////////////////////////
-
 module move_name_rom(
-    input      [4:0] id,      // global move id 0..23 = creature*4 + slot
-    input      [3:0] idx,     // character index, 0 = first letter
-    output reg [7:0]  ch,      // ASCII character ('  ' past the end of the name)
-    output reg [3:0] len      // number of characters in this name
+    input      [4:0] id,      
+    input      [3:0] idx,    
+    output reg [7:0]  ch,     
+    output reg [3:0] len     
     );
 
     localparam MAX_LEN = 12;
 
     always @(*) begin
-        ch  = 8'h20;                 // space = safe default
+        ch  = 8'h20;                
         len = 4'd0;
         case (id)
             5'd0: begin len = 4'd4; case (idx)
