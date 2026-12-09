@@ -1,30 +1,10 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: font_rom
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
-//
-// 8x8 bitmap character generator.
-//
-// GENERATED FILE -- produced by Text_HUD_Input/scripts/gen_font.py.
-// Edit the glyph artwork in that script and re-run it; do not hand-edit here.
-//
-// Font artwork was drawn by hand for this project and is released under CC0
-// (public domain), so there is no third-party licence to carry around.
-//
-// Addressing:   addr = {char_code[6:0], row[2:0]}   (1024 x 8 bits)
-// Bit order:    bit 7 of the returned row is the LEFTMOST pixel of the cell.
-// Row order:    row 0 is the TOP row of the cell.
-//
-// Registered output (one clock of latency) so the synthesiser can infer a
-// block RAM / distributed ROM instead of a large LUT cloud.  The HUD pixel
-// pipeline accounts for this latency -- see text_renderer.v.
-//////////////////////////////////////////////////////////////////////////////////
 
 module font_rom(
     input             clk,
-    input      [6:0]  char_code,   // ASCII (plus the 0x10..0x1D HUD glyphs)
-    input      [2:0]  row,         // 0 = top row of the 8x8 cell
-    output reg [7:0]  row_bits     // bit 7 = leftmost pixel
+    input      [6:0]  char_code,   
+    input      [2:0]  row,        
+    output reg [7:0]  row_bits     
     );
 
     reg [7:0] rom [0:1023];
