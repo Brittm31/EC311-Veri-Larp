@@ -1,16 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_menu_nav
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// Self-checking testbench for menu_nav, the move-menu cursor register.
 //
-// Checks: reset state, down and up stepping, wrap-around in both directions,
-// the one-hot "selection" vector main_fsm expects, that the request is dropped
-// again when the FSM leaves the menu state, that "back" withdraws it, and that
-// the cursor does not move while the menu is not active.
-//////////////////////////////////////////////////////////////////////////////////
-
 module tb_menu_nav;
 
     reg clk = 1'b0;
