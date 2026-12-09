@@ -1,16 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_hp_bar
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// Self-checking testbench for hp_bar.
 //
-// Checks: the internal divider really produces floor(hp*W_INNER/hp_max), the
-// colour thresholds land exactly on 50 % and 20 %, zero HP and full HP are
-// right, hp > hp_max is clamped, hp_max == 0 never divides, the frame is
-// exactly one pixel thick, and nothing is drawn outside the widget rectangle.
-//////////////////////////////////////////////////////////////////////////////////
-
 module tb_hp_bar;
 
     localparam X0 = 48, Y0 = 25, W = 120, H = 6;
