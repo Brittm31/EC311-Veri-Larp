@@ -1,27 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_hud_top
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// Self-checking testbench for the complete HUD.
 //
-// It drives hud_top with battle states that main_fsm can actually produce,
-// waits for the composer to finish a repaint, then inspects the character
-// screen and the pixel output.  It also PRINTS the character screen, so the
-// whole HUD can be eyeballed in the simulation log without a monitor.
-//
-// Checks:
-//   * creature names, HP numbers and party dots land in the right cells
-//   * the cursor arrow follows menu_cursor for all four positions
-//   * the four move names shown are the ones belonging to the active creature,
-//     and they change when the active creature changes
-//   * every message id 0..20 renders, inside the message box, with the
-//     creature and move names substituted
-//   * unknown message ids fall back safely
-//   * layer priority: text beats the HP bar, the HP bar beats the panel plate
-//   * nothing is drawn outside the 320x240 logical screen
-//////////////////////////////////////////////////////////////////////////////////
-
 module tb_hud_top;
 
     localparam COLS = 40, ROWS = 30;
