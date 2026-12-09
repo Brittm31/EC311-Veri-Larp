@@ -1,13 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_cursor_from_switches
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// Checks the switch-to-cursor encoder against main_fsm's own sel_move
-// expression for ALL 16 switch combinations, so the arrow on screen can never
-// disagree with the move the FSM would actually play.
-//////////////////////////////////////////////////////////////////////////////////
-
+//
 module tb_cursor_from_switches;
 
     reg  [3:0] selection;
