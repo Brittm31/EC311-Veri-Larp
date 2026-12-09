@@ -1,16 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_hp_numbers
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// Self-checking testbench for binary_to_decimal and hp_numbers.
 //
-// Checks every one of the 256 possible HP values through the double-dabble
-// converter, then checks that hp_numbers prints "cur/max" correctly for the
-// cases named in the spec (0, 1, 9, 10, 23, 40, 99, 100, 255) plus the real
-// max-HP values out of FSM_Verilog/stats_rom.v, plus clamping and zero-max.
-//////////////////////////////////////////////////////////////////////////////////
-
 module tb_hp_numbers;
 
     integer errors = 0;
