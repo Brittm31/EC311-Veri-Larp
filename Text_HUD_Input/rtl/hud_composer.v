@@ -5,27 +5,19 @@
 // 
 //
 module hud_composer #(
-    // ---- character grid --------------------------------------------------
+    
     parameter COLS        = 40,
     parameter ROWS        = 30,
     parameter AW          = 11,
 
-    // Screen layout, from the rules spec section 7 ("Positions in 320 x 240
-    // pixels"), converted from pixels at 8 pixels per character cell:
-    //     enemy box  x 16,  y 16   -> col 2,  row 2
-    //     player box x 168, y 112  -> col 21, row 14
-    //     text box   x 8,   y 168, 304 wide, 64 tall -> col 1, row 21, 38 x 8
-    parameter EP_C        = 2,    // enemy  info panel, top-left cell
+   
+    parameter EP_C        = 2,    
     parameter EP_R        = 2,
-    parameter PP_C        = 21,   // player info panel, top-left cell
+    parameter PP_C        = 21,  
     parameter PP_R        = 14,
     parameter PANEL_W     = 18,
     parameter PANEL_H     = 5,
-    // Offsets inside an 18-cell-wide panel: cell 0 and 17 are the border, so
-    // the usable content is cells 1..16.
-    //   row+1 :  name (1..10)                party dots (11..16)
-    //   row+2 :  "HP" (1..2)                 HP bar      (4..16, in pixels)
-    //   row+3 :  HP numbers "244/244" (1..7)
+  
     parameter NAME_DC     = 1,    // name   offset inside a panel
     parameter PARTY_DC    = 11,   // party dots offset inside a panel
     parameter HPN_DC      = 1,    // HP numbers offset inside a panel
