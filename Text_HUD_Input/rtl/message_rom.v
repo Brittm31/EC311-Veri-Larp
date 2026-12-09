@@ -1,29 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: message_rom
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// GENERATED FILE -- produced by Text_HUD_Input/scripts/gen_messages.py.
-// Edit the message table in that script and re-run it; do not hand-edit.
 //
-// Turns main_fsm's msg_id into a short list of TOKENS.  hud_composer asks for
-// token 0, 1, 2 ... in turn and stops when it gets KIND_END, so a message is
-// assembled one character at a time with no string operations in hardware.
-//
-//   kind = 0 KIND_END   end of message
-//        = 1 KIND_LIT   fixed text, str_id selects it out of string_rom
-//        = 2 KIND_MON   the creature named by main_fsm's arg_a  (name_rom)
-//        = 3 KIND_MOVE  the move named by main_fsm's arg_b      (move_name_rom)
-//
-//   space_before = 1  put a single space in front of this token, unless it
-//                     lands at the start of a line
-//
-// Message IDs come from the localparam block in FSM_Verilog/main_fsm.v.
-// IDs 17/18 are provisional creature-switch messages (see the generator
-// script).  Every unlisted msg_id -- the whole rest of the 6-bit space --
-// safely renders "...".
-//////////////////////////////////////////////////////////////////////////////////
-
 module message_rom(
     input      [5:0] msg_id,
     input      [2:0] tok_idx,         // which token, 0 first
