@@ -1,24 +1,11 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: string_rom
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// GENERATED FILE -- produced by Text_HUD_Input/scripts/gen_messages.py.
-// Edit the message table in that script and re-run it; do not hand-edit.
 //
-// Every fixed piece of English text used by the battle messages, stored once
-// and shared between messages.  Returns one character at a time plus the
-// length of the string, exactly like name_rom / move_name_rom, so
-// hud_composer can treat all three the same way.
-//
-// Purely combinational, and read only by the composer (never per pixel).
-//////////////////////////////////////////////////////////////////////////////////
-
 module string_rom(
-    input      [4:0] id,       // literal string id
-    input      [3:0] idx,      // character index
-    output reg [7:0] ch,       // ASCII (space past the end)
-    output reg [3:0] len       // length in characters
+    input      [4:0] id,       
+    input      [3:0] idx,      
+    output reg [7:0] ch,       
+    output reg [3:0] len     
     );
 
     localparam MAX_LEN = 12;
