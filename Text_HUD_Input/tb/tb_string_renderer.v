@@ -1,19 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_string_renderer
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// The "HELLO WORLD" demonstration asked for in Phase 1, done in simulation so
-// it can be checked without a monitor.
 //
-// Three string_renderer instances draw three fixed strings at three different
-// character positions, plus one instance drawing a single character.  The
-// testbench rasterises the whole logical screen, ORs the four layers the way a
-// compositor would, prints the result as ASCII art, and self-checks the
-// alignment: each string must start exactly at its own COL0/ROW0 cell and
-// occupy exactly LEN cells.
-//////////////////////////////////////////////////////////////////////////////////
-
 module tb_string_renderer;
 
     reg clk = 1'b0;
