@@ -1,15 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_party_indicators
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// Self-checking testbench for party_indicators and party_from_faints.
 //
-// Checks all four visual states, team sizes from 3 to 6, and that the adapter
-// that derives the alive mask from main_fsm's faint counters agrees with the
-// FSM's "creatures are sent out in slot order" rule.
-//////////////////////////////////////////////////////////////////////////////////
-
 module tb_party_indicators;
 
     localparam [7:0] G_ALIVE  = 8'h11, G_ACTIVE = 8'h12,
