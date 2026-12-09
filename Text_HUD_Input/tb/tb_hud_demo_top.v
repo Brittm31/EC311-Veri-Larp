@@ -1,25 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_hud_demo_top
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// End-to-end testbench for the standalone HUD demo: 100 MHz clock in, VGA out.
 //
-// This is the test that proves the integration contract, and it is the one to
-// point at if Person 2 asks "how do I hook this up?":
-//
-//   1. the VGA timing really is 800 x 525 with correct sync polarity
-//   2. frame_start fires exactly once per frame
-//   3. the repaint finishes inside vertical blanking, with a measured margin --
-//      so the character screen is never read while it is half-written
-//   4. ALIGNMENT: at the moment the VGA output registers sample, hud_x / hud_y
-//      match the logical pixel being displayed.  That is the claim the demo
-//      relies on, checked rather than assumed.
-//   5. the HUD claims pixels only inside its panels, and the stand-in
-//      background shows everywhere else
-//   6. the buttons really move the cursor through the whole chain
-//////////////////////////////////////////////////////////////////////////////////
-
 module tb_hud_demo_top;
 
     reg CLK100MHZ = 1'b0;
