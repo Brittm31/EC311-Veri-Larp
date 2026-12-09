@@ -1,18 +1,6 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Module Name: tb_button_input
-// Project Name: EC311-Veri-Larp  (Person 4 -- Text / HUD / Input)
 //
-// Self-checking testbench for button_input / btn_debounce_pulse.
 //
-// Covered: reset, a clean press, a bouncing press, a long press, release and
-// re-press, a glitch shorter than the debounce time, and all four buttons
-// pressed at the same time.
-//
-// DEBOUNCE_CYCLES is overridden to 10 so the simulation stays short; the
-// production value is 1_000_000 (10 ms at 100 MHz).
-//////////////////////////////////////////////////////////////////////////////////
-
 module tb_button_input;
 
     localparam DB = 10;          // debounce cycles used in this test
