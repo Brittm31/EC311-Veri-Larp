@@ -42,3 +42,12 @@ The 'pokemon_game_top.v' module ensures that all of our code communicates with e
 
 ## Challenges and Future Implementations
 One of the biggest challenges we faced was integrating the different components of this project since many of the names of the variable called were different and also ensuring consistent timing across the design. We also faced issues with Pokémon transitions and interface mismatches intially. However, for the future, we'd plan on expanding the number Pokémon per team to 6, and also implementing more transition animations and the option for customizable teams. 
+
+## AI Attribution
+Sriram: I used AI to learn more about Verilog syntax through examples, mainly for the assign statements, where I had to generate the pixel signal in the clock controller. I also used AI to better understand how Linear Feedback Shift Registers work and how they can be implemented. 
+
+Brittney: In the Text, HUD, and Input section of the project, AI was used to create  and test Verilog modules that included all bit combination for the text that was present in the final VGA. Since it was a tedious and repetitive process, AI was efficient. It was also used to come up with fixes to the VGAs issue of drawing one pixel at a time, creating the HP bar, and the python scripts for retrieving names from the CSV files. 
+
+Roberto: For the game’s main FSM AI was used to aid in the incorporation of message IDs as it was created first before the combination of any visual aids, it also assisted in clearing any misunderstandings I had about Verilog syntax and structure. 
+
+Katia: 
