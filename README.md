@@ -50,4 +50,7 @@ Brittney: In the Text, HUD, and Input section of the project, AI was used to cre
 
 Roberto: For the game’s main FSM AI was used to aid in the incorporation of message IDs as it was created first before the combination of any visual aids, it also assisted in clearing any misunderstandings I had about Verilog syntax and structure. 
 
-Katia: 
+Katia: Using AI was helpful to gaining insight into coding the sprites.
+
+Video Link:
+https://drive.google.com/file/d/1gb-KCTubAojrLl_OHi4Tmruu4nPLUZgn/view?usp=drive_link
